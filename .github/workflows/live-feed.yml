@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: [posts.json, state.json, "media/**"]
+    paths-ignore: [posts.json, state.json, "media/**", "events/**"]
 
 permissions:
   contents: write
@@ -30,19 +30,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Find active event
+        id: event
+        run: |
+          SLUG=""
+          if [ -f events.json ]; then
+            SLUG=$(python -c "import json; print(json.load(open('events.json')).get('active') or '')")
+          fi
+          if [ -n "$SLUG" ]; then
+            echo "dir=events/$SLUG" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Poll Telegram
         id: poll
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ALLOWED_CHAT_IDS: ${{ vars.ALLOWED_CHAT_IDS }}
+          EVENT_DIR: ${{ steps.event.outputs.dir }}
         run: python scripts/poll_telegram.py
 
       - name: Commit new posts
         run: |
           git config user.name live-feed-bot
           git config user.email live-feed-bot@users.noreply.github.com
-          git add -A -- posts.json state.json
-          if [ -d media ]; then git add -A -- media; fi
+          for p in posts.json state.json media events; do
+            if [ -e "$p" ]; then git add -A -- "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo Nothing to commit
             exit 0
