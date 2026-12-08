@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_retry_2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,12 +71,37 @@ jobs:
           exit 1
 
       - name: Package site
+        id: package
         if: steps.poll.outputs.changed == 'true' || github.event_name != 'schedule'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
+      - name: Wait for the package to register
+        if: steps.package.outcome == 'success'
+        run: sleep 10
+
       - name: Deploy to GitHub Pages
-        if: steps.poll.outputs.changed == 'true' || github.event_name != 'schedule'
         id: deploy
+        if: steps.package.outcome == 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before first retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry 1)
+        id: deploy_retry_1
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before second retry
+        if: steps.deploy_retry_1.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages (retry 2)
+        id: deploy_retry_2
+        if: steps.deploy_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@v4
