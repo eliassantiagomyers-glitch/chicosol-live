@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """
-Polls the Telegram Bot API for new messages and writes them into posts.json.
+Polls the Telegram Bot API for new messages and writes them into the live
+event's posts.json (events/<name>/posts.json).
 Run by .github/workflows/live-feed.yml.
 
 Env:
   TELEGRAM_BOT_TOKEN  token from @BotFather (repository secret)
   ALLOWED_CHAT_IDS    comma-separated chat IDs allowed to post (repository variable)
+  EVENT_DIR           folder of the live event, e.g. events/council-dec-15.
+                      Empty when no event is live: messages are then marked
+                      as read and ignored.
 
 Reporter commands (sent to the bot):
   any message          -> new post (text, formatting, links, photos with captions)
@@ -15,9 +19,10 @@ Reporter commands (sent to the bot):
 import html, json, os, pathlib, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-POSTS_FILE = ROOT / "posts.json"
+EVENT_DIR = os.environ.get("EVENT_DIR", "").strip().strip("/")
 STATE_FILE = ROOT / "state.json"
-MEDIA_DIR = ROOT / "media"
+POSTS_FILE = ROOT / EVENT_DIR / "posts.json" if EVENT_DIR else None
+MEDIA_DIR = ROOT / EVENT_DIR / "media" if EVENT_DIR else None
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 ALLOWED = {s.strip() for s in os.environ.get("ALLOWED_CHAT_IDS", "").split(",") if s.strip()}
@@ -111,9 +116,9 @@ def download_photo(photo_sizes):
     name = f"{best['file_unique_id']}{ext}"
     dest = MEDIA_DIR / name
     if not dest.exists():
-        MEDIA_DIR.mkdir(exist_ok=True)
+        MEDIA_DIR.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(f"{FILE_API}/{info['file_path']}", dest)
-    return f"media/{name}"
+    return f"{EVENT_DIR}/media/{name}"
 
 
 def apply_message(m, is_edit, posts):
@@ -168,11 +173,14 @@ def apply_message(m, is_edit, posts):
 def main():
     if not TOKEN:
         sys.exit("TELEGRAM_BOT_TOKEN is not set")
+    live = bool(EVENT_DIR)
+    empty = {"updated": None, "posts": []}
     state = load_json(STATE_FILE, {"last_update_id": 0})
-    data = load_json(POSTS_FILE, {"updated": None, "posts": []})
+    is_new = live and not POSTS_FILE.exists()
+    data = load_json(POSTS_FILE, empty) if live else empty
     posts = data.setdefault("posts", [])
     offset = int(state.get("last_update_id", 0)) + 1
-    changed, unknown = False, {}
+    changed, unknown, skipped = False, {}, 0
 
     while True:
         updates = api("getUpdates", offset=offset, limit=100, timeout=0,
@@ -186,6 +194,9 @@ def main():
             cid = str(chat["id"])
             if cid not in ALLOWED:
                 unknown[cid] = chat.get("title") or chat.get("username") or chat.get("first_name") or "?"
+                continue
+            if not live:
+                skipped += 1
                 continue
             if apply_message(m, "edited_message" in u, posts):
                 changed = True
@@ -203,14 +214,19 @@ def main():
         write_output("changed", "false")
         return
 
+    if skipped:
+        print(f"No live event: {skipped} message(s) ignored.")
+
     if changed:
         posts.sort(key=lambda p: p["date"], reverse=True)
         data["updated"] = int(time.time())
+    if changed or is_new:
+        POSTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         save_json(POSTS_FILE, data)
     state["last_update_id"] = offset - 1
     save_json(STATE_FILE, state)
-    write_output("changed", "true" if changed else "false")
-    print(f"Done: {len(posts)} posts, changed={changed}")
+    write_output("changed", "true" if (changed or is_new) else "false")
+    print(f"Done: event={EVENT_DIR or 'none'}, {len(posts)} posts, changed={changed}")
 
 
 if __name__ == "__main__":
