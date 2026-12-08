@@ -53,7 +53,9 @@
 </div>
 <script>
 (function(){
-  var POSTS_URL='posts.json', REFRESH_MS=60000, TZ='America/Los_Angeles';
+  // ?event=council-dec-15 in the address loads that event; no event loads the original feed
+  var EVENT=(new URLSearchParams(location.search).get('event')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+  var POSTS_URL=EVENT?'events/'+EVENT+'/posts.json':'posts.json', REFRESH_MS=60000, TZ='America/Los_Angeles';
   var posts=[], index=0, currentId=null;
   var $=function(id){return document.getElementById(id)};
   var elUpdated=$('updated'),elPost=$('post'),elCount=$('count'),elLive=$('live'),
@@ -89,7 +91,7 @@
   }
   function load(){
     fetch(POSTS_URL+'?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){return r.json()})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
       .then(function(data){
         var fresh=data.posts||[];
         if(currentId&&index>0){            // reader is browsing: stay on the same post
