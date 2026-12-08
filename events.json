@@ -1,0 +1,10 @@
+{
+  "active": "test-event",
+  "events": {
+    "test-event": {
+      "started": "2026-12-08T19:13:21+00:00",
+      "title": "Test",
+      "status": "live"
+    }
+  }
+}
