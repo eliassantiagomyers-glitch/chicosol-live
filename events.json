@@ -1,5 +1,5 @@
 {
-  "active": "testing-live-updates-23102",
+  "active": null,
   "events": {
     "test-event": {
       "started": "2026-12-08T19:13:21+00:00",
@@ -10,7 +10,8 @@
     "testing-live-updates-23102": {
       "started": "2026-12-09T06:07:35+00:00",
       "title": "Testing live updates",
-      "status": "live"
+      "status": "ended",
+      "ended": "2026-12-09T06:26:38+00:00"
     }
   }
 }
