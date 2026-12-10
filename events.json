@@ -1,5 +1,5 @@
 {
-  "active": null,
+  "active": "testing-authors-23145",
   "events": {
     "test-event": {
       "started": "2026-12-08T19:13:21+00:00",
@@ -12,6 +12,11 @@
       "title": "Testing live updates",
       "status": "ended",
       "ended": "2026-12-09T06:26:38+00:00"
+    },
+    "testing-authors-23145": {
+      "started": "2026-12-10T21:59:42+00:00",
+      "title": "Testing authors",
+      "status": "live"
     }
   }
 }
