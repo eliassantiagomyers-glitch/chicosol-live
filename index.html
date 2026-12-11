@@ -21,6 +21,9 @@
   .live{padding-top:0}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
   .updated{font-family:var(--sans);font-weight:500;font-size:15px;letter-spacing:.03em;text-transform:uppercase;margin:0}
+  .updated .by{white-space:nowrap}
+  .updated a{color:var(--link);text-decoration:none}
+  .updated a:hover{text-decoration:underline}
   .nav{display:flex;align-items:center;gap:6px;font-family:var(--sans)}
   .count{font-size:13px;color:var(--muted);letter-spacing:.03em;min-width:3.5em;text-align:center}
   .nav button{appearance:none;background:#fff;border:1px solid var(--rule);color:var(--ink);
@@ -55,8 +58,9 @@
 (function(){
   // ?event=council-dec-15 in the address loads that event; no event loads the original feed
   var EVENT=(new URLSearchParams(location.search).get('event')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-  var POSTS_URL=EVENT?'events/'+EVENT+'/posts.json':'posts.json', REFRESH_MS=60000, TZ='America/Los_Angeles';
-  var posts=[], index=0, currentId=null;
+  var POSTS_URL=EVENT?'events/'+EVENT+'/posts.json':'posts.json', AUTHORS_URL='authors.json',
+      REFRESH_MS=60000, TZ='America/Los_Angeles';
+  var posts=[], index=0, currentId=null, authors={};
   var $=function(id){return document.getElementById(id)};
   var elUpdated=$('updated'),elPost=$('post'),elCount=$('count'),elLive=$('live'),
       btnOlder=$('older'),btnNewer=$('newer');
@@ -69,16 +73,38 @@
     var h=Math.ceil(elLive.getBoundingClientRect().height);
     window.parent.postMessage({type:'chicosol-live-height',height:h},'*');
   }
+  // authors.json maps a Telegram chat ID to {name, url}; unlisted senders get no name
+  function authorFor(p){
+    if(!EVENT)return null;                 // the original election feed stays as it was
+    var id=p.chat_id!=null?String(p.chat_id):String(p.id||'').split(':')[0];
+    var a=authors[id];
+    return a&&a.name?a:null;
+  }
+  function showUpdated(p){
+    elUpdated.textContent='Updated: '+(p?fmtTime(p.date):'—');
+    var a=p?authorFor(p):null;
+    if(!a)return;
+    var by=document.createElement('span'); by.className='by';
+    by.appendChild(document.createTextNode('\u00b7 '));
+    var name;
+    if(/^https?:\/\//i.test(a.url||'')){
+      name=document.createElement('a'); name.href=a.url; name.target='_blank'; name.rel='noopener';
+    } else name=document.createElement('span');
+    name.textContent=a.name;
+    by.appendChild(name);
+    elUpdated.appendChild(document.createTextNode(' '));
+    elUpdated.appendChild(by);
+  }
   function render(){
     if(!posts.length){
-      elUpdated.textContent='Updated: —';
+      showUpdated(null);
       elPost.innerHTML='<p class="empty">Live updates will appear here.</p>';
       elCount.textContent=''; btnOlder.disabled=btnNewer.disabled=true;
       sendHeight(); return;
     }
     index=Math.max(0,Math.min(index,posts.length-1));
     var p=posts[index]; currentId=p.id;
-    elUpdated.textContent='Updated: '+fmtTime(p.date);
+    showUpdated(p);
     var h='';
     (p.photos||[]).forEach(function(src){h+='<img src="'+src+'" alt="">'});
     elPost.innerHTML=h+(p.html||'');
@@ -102,6 +128,15 @@
       })
       .catch(function(e){console.error('live feed:',e); if(!posts.length)render();});
   }
+  function loadAuthors(){
+    fetch(AUTHORS_URL+'?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(data){
+        authors=data&&typeof data==='object'?data:{};
+        if(posts.length)render();
+      })
+      .catch(function(e){console.error('live feed authors:',e)});
+  }
   btnOlder.onclick=function(){index++;render()};
   btnNewer.onclick=function(){index--;render()};
   document.addEventListener('keydown',function(e){
@@ -111,7 +146,7 @@
   if('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(elLive);
   window.addEventListener('load',sendHeight);
   if(document.fonts) document.fonts.ready.then(sendHeight);
-  load(); setInterval(load,REFRESH_MS);
+  load(); loadAuthors(); setInterval(load,REFRESH_MS);
 })();
 </script>
 </body>
