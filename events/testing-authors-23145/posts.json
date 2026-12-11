@@ -1,4 +1,16 @@
 {
-  "updated": null,
-  "posts": []
+  "updated": 1796965420,
+  "posts": [
+    {
+      "id": "8227466685:88",
+      "chat_id": 8227466685,
+      "message_id": 88,
+      "date": 1796965398,
+      "edited": null,
+      "from": "Elias",
+      "html": "<p>Elias</p>",
+      "photos": [],
+      "media_group_id": null
+    }
+  ]
 }
