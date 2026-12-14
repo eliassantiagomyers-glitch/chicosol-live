@@ -1,5 +1,5 @@
 {
-  "active": "city-council-live-updates-dec-15-2026-23180",
+  "active": null,
   "events": {
     "test-event": {
       "started": "2026-12-08T19:13:21+00:00",
@@ -22,7 +22,8 @@
     "city-council-live-updates-dec-15-2026-23180": {
       "started": "2026-12-14T20:08:11+00:00",
       "title": "City Council live updates Dec. 15, 2026",
-      "status": "live"
+      "status": "ended",
+      "ended": "2026-12-14T20:13:05+00:00"
     }
   }
 }
