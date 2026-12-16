@@ -1,47 +1,14 @@
 {
-  "updated": 1797389339,
+  "updated": 1797390911,
   "posts": [
     {
-      "id": "8227466685:99",
+      "id": "8227466685:100",
       "chat_id": 8227466685,
-      "message_id": 99,
-      "date": 1797389320,
+      "message_id": 100,
+      "date": 1797390893,
       "edited": null,
       "from": "Elias",
-      "html": "<p>The Council is now hearing a presentation from Mike Sawley, the principal planner for the City of Chico. Sawley is presenting on the Barber Yard development plan, with public comment to follow. To read more on the Barber Yard development plan, <a href=\"https://chicosol.org/2026/12/13/barber-yard-project-comes-to-council-2/\">click here</a>.</p>",      
-      "photos": [],
-      "media_group_id": null
-    },
-    {
-      "id": "8227466685:98",
-      "chat_id": 8227466685,
-      "message_id": 98,
-      "date": 1797388940,
-      "edited": null,
-      "from": "Elias",
-      "html": "<p>Councilmember Hawley asked Mayor Winslow to cease Stephen Hazel’s public comment, on the basis of his public comment being “outside of the city purview." In response, Winslow said “Stephen Hazel is unique in his ability to determine what is in the city purview."</p>",
-      "photos": [],
-      "media_group_id": null
-    },
-    {
-      "id": "8227466685:97",
-      "chat_id": 8227466685,
-      "message_id": 97,
-      "date": 1797387344,
-      "edited": null,
-      "from": "Elias",
-      "html": "<p>Item 2.4, the creation of a yearly calendar with proposed Council meeting dates for 2027, has been pulled from the consent agenda by Councilmember Thomas Petty on the basis of some Council meetings conflicting with Chico State and Chico Unified spring breaks. The Council has voted to move the conflicting meetings to a different date.</p>",
-      "photos": [],
-      "media_group_id": null
-    },
-    {
-      "id": "8227466685:96",
-      "chat_id": 8227466685,
-      "message_id": 96,
-      "date": 1797386800,
-      "edited": null,
-      "from": "Elias",
-      "html": "<p>Mayor Addison Winslow has called today’s council meeting to order. Included in this week’s consent agenda is item 2.1, an ordinance on electric bicycles.</p>",
+      "html": "<p>“There has been pushback from some urging Council to delay the project’s final vote because of concerns about toxins, such as lead and arsenic, that have been found on the property,” Chris Hutton &lt;a href=“<a href=\"https://chicosol.org/2026/12/13/barber-yard-project-comes-to-council-2/\">https://chicosol.org/2026/12/13/barber-yard-project-comes-to-council-2/</a>“&gt;reported&lt;/a&gt; this week. Councilmember Mike O’Brien and Shelby Hebert are currently questioning Sawley on possible environmental impacts to the nearby environment. Public comment will follow Council’s questions.</p>",
       "photos": [],
       "media_group_id": null
     }
