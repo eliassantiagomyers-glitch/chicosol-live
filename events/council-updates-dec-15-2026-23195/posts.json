@@ -1,6 +1,17 @@
 {
-  "updated": 1797393311,
+  "updated": 1797393841,
   "posts": [
+    {
+      "id": "8938523530:102",
+      "chat_id": 8938523530,
+      "message_id": 102,
+      "date": 1797393728,
+      "edited": null,
+      "from": "Chris",
+      "html": "<p><strong>Dan Gonzales, the developer behind Barber Yard’s proposed development, is addressing toxin concerns. Gonzales said that before any development occurs, a “no further action letter” is needed from the state’s Department of Toxic Substances Control.</strong></p>",
+      "photos": [],
+      "media_group_id": null
+    },
     {
       "id": "8227466685:101",
       "chat_id": 8227466685,
