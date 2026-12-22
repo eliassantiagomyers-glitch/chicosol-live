@@ -1,5 +1,5 @@
 {
-  "active": null,
+  "active": "loop-test-18276",
   "events": {
     "test-event": {
       "started": "2026-12-08T19:13:21+00:00",
@@ -30,6 +30,11 @@
       "title": "Council updates: Dec. 15, 2026",
       "status": "ended",
       "ended": "2026-12-16T19:20:25+00:00"
+    },
+    "loop-test-18276": {
+      "started": "2026-12-22T19:33:24+00:00",
+      "title": "Loop Test",
+      "status": "live"
     }
   }
 }
