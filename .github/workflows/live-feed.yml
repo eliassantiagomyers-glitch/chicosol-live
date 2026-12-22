@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      auto:
+        description: "Leave empty. The workflow fills this in when it restarts itself."
+        required: false
+        default: ""
   push:
     branches: [main]
     paths-ignore: [posts.json, state.json, "media/**", "events/**"]
@@ -12,14 +17,14 @@ permissions:
   contents: write
   pages: write
   id-token: write
-
-concurrency:
-  group: live-feed
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    concurrency:
+      group: live-feed
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_retry_2.outputs.page_url }}
@@ -72,7 +77,7 @@ jobs:
 
       - name: Package site
         id: package
-        if: steps.poll.outputs.changed == 'true' || github.event_name != 'schedule'
+        if: steps.poll.outputs.changed == 'true' || (github.event_name != 'schedule' && inputs.auto != '1')
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -105,3 +110,37 @@ jobs:
         id: deploy_retry_2
         if: steps.deploy_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  loop:
+    name: Start the next run
+    needs: update
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait a minute
+        run: sleep 60
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Run again if an event is live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          SLUG=""
+          if [ -f events.json ]; then
+            SLUG=$(python3 -c "import json; print(json.load(open('events.json')).get('active') or '')")
+          fi
+          if [ -z "$SLUG" ]; then
+            echo "No live event. The loop stops here."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            gh workflow run live-feed.yml --ref main -f auto=1 && exit 0
+            echo "Start attempt $attempt failed, retrying"
+            sleep 10
+          done
+          echo "Could not start the next run after 3 attempts"
+          exit 1
